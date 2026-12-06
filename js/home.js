@@ -611,7 +611,7 @@ document.querySelectorAll(".last-updated-date").forEach(element => {
     element.textContent = `Stránka naposledy aktualizována ${LAST_UPDATED_DATE}`;
 });
 document.querySelectorAll(".latest-ranking-date").forEach(element => {
-    element.textContent = `Žebříčky k datu ${LATEST_RANKING_DATE}`;
+    element.textContent = `Žebříčky k ${LATEST_RANKING_DATE}`;
 });
 document.querySelectorAll(".next-ranking-update").forEach(element => {
     element.textContent = `Příští aktualizace žebříčků proběhne ${NEXT_RANKING_DATE}`;
