@@ -1,5 +1,47 @@
-const MATCH_HOME_ORDER = "ABCDBCDACDABDABC";
-const MATCH_AWAY_ORDER = "XYZUXYZUXYZUXYZU";
+function matchSchedule(...entries) {
+    return entries.map(entry => entry.startsWith("Č") ? entry : {
+        home: entry[0], away: entry[2]
+    });
+}
+
+function singlesOrder(home, away) {
+    return [...home].map((player, index) => `${player}-${away[index]}`);
+}
+
+const MATCH_FORMATS = {
+    "4v4-18": {
+        label: "4v4, 18 zápasů", players: 4,
+        fixtures: matchSchedule("Č1", "Č2", ...singlesOrder("ABCDBCDACDABDABC", "XYZUXYZUXYZUXYZU"))
+    },
+    "4v4-14": {
+        label: "4v4, 14 zápasů", players: 4,
+        fixtures: matchSchedule("Č1", "Č2", ...singlesOrder("ABCDBCDACDAB", "XYZUXYZUXYZU"))
+    },
+    "4v4-10": {
+        label: "4v4, 10 zápasů", players: 4,
+        fixtures: matchSchedule("Č1", "Č2", "A-Y", "C-U", "B-X", "D-Z", "A-X", "C-Z", "B-Y", "D-U")
+    },
+    "3v3-10": {
+        label: "3v3, 10 zápasů", players: 3,
+        fixtures: matchSchedule("Č1", "A-X", "B-Y", "C-Z", "B-X", "A-Z", "C-Y", "B-Z", "C-X", "A-Y")
+    },
+    "3v3-7": {
+        label: "3v3, 7 zápasů", players: 3,
+        fixtures: matchSchedule("A-Y", "B-X", "C-Z", "Č1", "A-X", "C-Y", "B-Z")
+    },
+    "3v3-5": {
+        label: "3v3, 5 zápasů", players: 3,
+        fixtures: matchSchedule("A-X", "B-Y", "C-Z", "A-Y", "B-X")
+    },
+    "2v2-5a": {
+        label: "2v2, 5 zápasů a)", players: 2,
+        fixtures: matchSchedule("Č1", "B-Y", "A-X", "A-Y", "B-X")
+    },
+    "2v2-5b": {
+        label: "2v2, 5 zápasů b)", players: 2,
+        fixtures: matchSchedule("A-X", "B-Y", "Č1", "A-Y", "B-X")
+    }
+};
 const MATCH_STORAGE_KEY = "statistis-match-lineup";
 const matchSlots = [];
 const matchSingles = { home: {}, away: {} };
@@ -7,6 +49,13 @@ const matchDoubles = { home: [[], []], away: [[], []] };
 const matchStatus = document.getElementById("match-status");
 const matchResults = document.getElementById("match-results");
 const matchStorageStatus = document.getElementById("match-storage-status");
+const matchFormatSelect = document.getElementById("match-format");
+Object.entries(MATCH_FORMATS).forEach(([value, format]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = format.label;
+    matchFormatSelect.appendChild(option);
+});
 
 function invalidateMatch() {
     matchResults.hidden = true;
@@ -30,11 +79,11 @@ function createMatchSlot(team, letter, containerId, label = letter) {
             <p class="match-slot-status" role="status"></p>
             <div class="match-search-results"></div>
         </div>
-        <label class="match-rating-label">STR <input type="number" min="1" max="3000" step="1" inputmode="numeric" aria-label="STR ${side} hráče ${label}"></label>`;
+        <label class="match-rating-label">STR <input type="number" min="1" max="3000" step="1" inputmode="numeric" value="1000" aria-label="STR ${side} hráče ${label}"></label>`;
     document.getElementById(containerId).appendChild(row);
 
     const slot = {
-        team, letter, label, player: null, request: 0,
+        team, letter, label, player: null, request: 0, row,
         form: row.querySelector("form"),
         search: row.querySelector('input[type="search"]'),
         rating: row.querySelector('input[type="number"]'),
@@ -159,7 +208,9 @@ for (const team of ["home", "away"]) {
     for (let pair = 1; pair <= 2; pair += 1) {
         for (let player = 1; player <= 2; player += 1) {
             const slot = createMatchSlot(
-                team, String(player), `match-${team}-double-${pair}`, `Č${pair}, hráč ${player}`
+                team, team === "home" ? `Č${pair}-${player}` : `Č${pair}'-${player}`,
+                `match-${team}-double-${pair}`,
+                team === "home" ? `Č${pair}-${player}` : `Č${pair}'-${player}`
             );
             slot.double = true;
             slot.autoFill = true;
@@ -175,51 +226,109 @@ function slotRating(slot) {
 function matchParticipant(slots) {
     return {
         rating: slots.reduce((sum, slot) => sum + slotRating(slot), 0) / slots.length,
-        label: slots.map(slot =>
-            `${slot.player?.["Hráč"] || slot.label} (${formatThousands(slotRating(slot))})`
-        ).join(" + ")
+        symbol: slots.map(slot => slot.label).join(", "),
+        label: slots.map(slot => slot.player?.["Hráč"] || `STR ${formatThousands(slotRating(slot))}`)
+            .join(", ")
     };
 }
 
 function matchFixtures() {
     const fixtures = [];
-    for (let number = 1; number <= 2; number += 1) {
-        const home = matchParticipant(matchDoubles.home[number - 1]);
-        const away = matchParticipant(matchDoubles.away[number - 1]);
-        fixtures.push({ type: `Č${number}`, home, away, chance: strWinProbability(home.rating, away.rating) });
+    let singlesNumber = 0;
+    return MATCH_FORMATS[matchFormatSelect.value].fixtures.map(fixture => {
+        let home;
+        let away;
+        let type;
+        if (typeof fixture === "string") {
+            const pairIndex = Number(fixture.slice(1)) - 1;
+            type = `${fixture}`;
+            home = matchParticipant(matchDoubles.home[pairIndex]);
+            away = matchParticipant(matchDoubles.away[pairIndex]);
+        } else {
+            singlesNumber += 1;
+            type = `D${String(singlesNumber).padStart(2, "0")}`;
+            home = matchParticipant([matchSingles.home[fixture.home]]);
+            away = matchParticipant([matchSingles.away[fixture.away]]);
+        }
+        return { type, home, away, chance: strWinProbability(home.rating, away.rating) };
+    });
+}
+
+function activeMatchSlots() {
+    const usedSingles = { home: new Set(), away: new Set() };
+    const usedDoubles = { home: new Set(), away: new Set() };
+    MATCH_FORMATS[matchFormatSelect.value].fixtures.forEach(fixture => {
+        if (typeof fixture === "string") {
+            const pair = Number(fixture.slice(1)) - 1;
+            usedDoubles.home.add(pair);
+            usedDoubles.away.add(pair);
+        } else {
+            usedSingles.home.add(fixture.home);
+            usedSingles.away.add(fixture.away);
+        }
+    });
+    return [
+        ...[...usedSingles.home].map(letter => matchSingles.home[letter]),
+        ...[...usedSingles.away].map(letter => matchSingles.away[letter]),
+        ...[...new Set([...usedDoubles.home, ...usedDoubles.away])].flatMap(pair =>
+            [...matchDoubles.home[pair], ...matchDoubles.away[pair]]
+        )
+    ];
+}
+
+function updateMatchFormat() {
+    const format = MATCH_FORMATS[matchFormatSelect.value];
+    const hasDraw = format.fixtures.length % 2 === 0;
+    document.getElementById("match-draw-card").hidden = !hasDraw;
+    document.querySelector(".match-summary").classList.toggle("no-draw", !hasDraw);
+    document.getElementById("match-doubles-section").hidden =
+        !format.fixtures.some(fixture => typeof fixture === "string");
+    for (const [team, letters] of [["home", "ABCD"], ["away", "XYZU"]]) {
+        [...letters].forEach((letter, index) => {
+            matchSingles[team][letter].row.hidden = index >= format.players;
+        });
+        matchDoubles[team].forEach((pair, index) => {
+            pair.forEach(slot => slot.row.hidden = !format.fixtures.includes(`Č${index + 1}`));
+        });
     }
-    for (let index = 0; index < 16; index += 1) {
-        const home = matchParticipant([matchSingles.home[MATCH_HOME_ORDER[index]]]);
-        const away = matchParticipant([matchSingles.away[MATCH_AWAY_ORDER[index]]]);
-        fixtures.push({ type: `D${String(index + 1).padStart(2, "0")}`, home, away, chance: strWinProbability(home.rating, away.rating) });
-    }
-    return fixtures;
+    invalidateMatch();
+}
+
+function showMatchError(message) {
+    matchStatus.textContent = message;
+    matchStatus.focus({ preventScroll: true });
+    matchStatus.scrollIntoView({
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "center"
+    });
 }
 
 function matchOutcome(fixtures) {
+    const target = Math.floor(fixtures.length / 2) + 1;
+    const scoreBase = fixtures.length + 1;
     let states = new Map([[0, 1]]);
     for (const fixture of fixtures) {
         const next = new Map();
         const add = (score, probability) => next.set(score, (next.get(score) || 0) + probability);
         for (const [score, probability] of states) {
-            const home = Math.floor(score / 11);
-            const away = score % 11;
-            if (home === 10 || away === 10) {
+            const home = Math.floor(score / scoreBase);
+            const away = score % scoreBase;
+            if (home >= target || away >= target) {
                 add(score, probability);
                 continue;
             }
             const chance = fixture.chance;
-            add((home + 1) * 11 + away, probability * chance);
-            add(home * 11 + away + 1, probability * (1 - chance));
+            add((home + 1) * scoreBase + away, probability * chance);
+            add(home * scoreBase + away + 1, probability * (1 - chance));
         }
         states = next;
     }
     const outcome = { home: 0, draw: 0, away: 0 };
     for (const [score, probability] of states) {
-        const home = Math.floor(score / 11);
-        const away = score % 11;
-        if (home === 10) outcome.home += probability;
-        else if (away === 10) outcome.away += probability;
+        const home = Math.floor(score / scoreBase);
+        const away = score % scoreBase;
+        if (home >= target) outcome.home += probability;
+        else if (away >= target) outcome.away += probability;
         else outcome.draw += probability;
     }
     return outcome;
@@ -231,24 +340,24 @@ const formatMatchPercent = value => `${(value * 100).toLocaleString("cs-CZ", {
 
 function calculateMatch() {
     invalidateMatch();
-    const missing = matchSlots.find(slot =>
+    const usedSlots = activeMatchSlots();
+    const missing = usedSlots.find(slot =>
         slot.rating.value.trim() === "" || !Number.isInteger(slotRating(slot)) ||
         slotRating(slot) < 1 || slotRating(slot) > 3000
     );
     if (missing) {
-        matchStatus.textContent = `Zadejte celé STR od 1 do 3 000 pro ${missing.team === "home" ? "domácího" : "hostujícího"} hráče ${missing.label}.`;
-        missing.rating.focus();
+        showMatchError(`Zadejte celé STR od 1 do 3 000 pro ${missing.team === "home" ? "domácího" : "hostujícího"} hráče ${missing.label}.`);
         return;
     }
-    const ids = Object.values(matchSingles).flatMap(team => Object.values(team))
+    const ids = usedSlots.filter(slot => !slot.double)
         .filter(slot => slot.player).map(slot => String(slot.player.ID));
     if (new Set(ids).size !== ids.length) {
-        matchStatus.textContent = "Stejný hráč nemůže být ve dvou pozicích pro dvouhry.";
+        showMatchError("Stejný hráč nemůže být ve dvou pozicích pro dvouhry.");
         return;
     }
-    for (const pair of [...matchDoubles.home, ...matchDoubles.away]) {
+    for (const pair of [...matchDoubles.home, ...matchDoubles.away].filter(pair => pair.some(slot => usedSlots.includes(slot)))) {
         if (pair[0].player && pair[1].player && String(pair[0].player.ID) === String(pair[1].player.ID)) {
-            matchStatus.textContent = "Ve stejné čtyřhře nemůže být jeden hráč dvakrát.";
+            showMatchError("Ve stejné čtyřhře nemůže být jeden hráč dvakrát.");
             return;
         }
     }
@@ -263,7 +372,7 @@ function calculateMatch() {
     body.replaceChildren();
     fixtures.forEach(fixture => {
         const row = document.createElement("tr");
-        [fixture.type, fixture.home.label, fixture.away.label,
+        [fixture.type, fixture.home.symbol, fixture.home.label, fixture.away.symbol, fixture.away.label,
             formatMatchPercent(fixture.chance), formatMatchPercent(1 - fixture.chance)]
             .forEach(value => {
                 const cell = document.createElement("td");
@@ -280,6 +389,8 @@ function calculateMatch() {
 }
 
 document.getElementById("match-calculate").addEventListener("click", calculateMatch);
+matchFormatSelect.addEventListener("change", updateMatchFormat);
+updateMatchFormat();
 
 function matchSlotData(slot) {
     const player = slot.player && Object.fromEntries(

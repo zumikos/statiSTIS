@@ -988,11 +988,15 @@ table.dataTable thead .dt-column-title {
 
 .match-player {
     display:grid;
-    grid-template-columns:1.5rem minmax(0, 1fr) 6.5rem;
+    grid-template-columns:3.5rem minmax(0, 1fr) 6.5rem;
     align-items:start;
     gap:0.6rem;
     padding:0.5rem 0;
     border-top:1px solid var(--border);
+}
+
+.match-player[hidden] {
+    display:none !important;
 }
 
 .match-team-title {
@@ -1003,6 +1007,14 @@ table.dataTable thead .dt-column-title {
     display:flex;
     flex-wrap:wrap;
     gap:0.75rem;
+}
+
+#match-status {
+    color:#b00020;
+}
+
+:root[data-theme="dark"] #match-status {
+    color:#ff8585;
 }
 
 .match-player > strong {
@@ -1092,17 +1104,16 @@ table.dataTable thead .dt-column-title {
     margin-bottom:1rem;
 }
 
-.match-pair-heading {
-    margin:1rem 0 0.3rem;
-    font-weight:bold;
-}
-
 .match-summary {
     display:grid;
     grid-template-columns:repeat(3, minmax(0, 1fr));
     gap:1rem;
     margin-bottom:1.5rem;
     text-align:center;
+}
+
+.match-summary.no-draw {
+    grid-template-columns:repeat(2, minmax(0, 1fr));
 }
 
 .match-summary strong,
@@ -1115,7 +1126,28 @@ table.dataTable thead .dt-column-title {
 }
 
 .match-fixtures {
-    min-width:48rem;
+    width:100%;
+    min-width:72rem;
+    table-layout:auto;
+}
+
+.match-col-game { width:5rem; }
+.match-col-symbol { width:6.5rem; }
+.match-col-player { width:auto; }
+.match-col-chance { width:5rem; }
+
+.match-fixtures th:nth-child(2),
+.match-fixtures th:nth-child(3),
+.match-fixtures th:nth-child(4),
+.match-fixtures th:nth-child(5),
+.match-fixtures td:nth-child(2),
+.match-fixtures td:nth-child(4) {
+    text-align:center;
+}
+
+.match-fixtures td:nth-child(3),
+.match-fixtures td:nth-child(5) {
+    overflow-wrap:anywhere;
 }
 
 .match-fixtures th:first-child,
@@ -1409,6 +1441,10 @@ table.dataTable thead .dt-column-title {
     }
 
     .match-summary {
+        grid-template-columns:1fr;
+    }
+
+    .match-summary.no-draw {
         grid-template-columns:1fr;
     }
 }
