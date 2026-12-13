@@ -1132,22 +1132,41 @@ table.dataTable thead .dt-column-title {
 }
 
 .match-col-game { width:5rem; }
-.match-col-symbol { width:6.5rem; }
+.match-col-position { width:6.5rem; }
 .match-col-player { width:auto; }
+.match-col-rating { width:5rem; }
 .match-col-chance { width:5rem; }
 
-.match-fixtures th:nth-child(2),
-.match-fixtures th:nth-child(3),
-.match-fixtures th:nth-child(4),
-.match-fixtures th:nth-child(5),
+.match-fixtures th {
+    text-align:center;
+}
+
 .match-fixtures td:nth-child(2),
-.match-fixtures td:nth-child(4) {
+.match-fixtures td:nth-child(4),
+.match-fixtures td:nth-child(5),
+.match-fixtures td:nth-child(7) {
     text-align:center;
 }
 
 .match-fixtures td:nth-child(3),
-.match-fixtures td:nth-child(5) {
+.match-fixtures td:nth-child(6) {
     overflow-wrap:anywhere;
+}
+
+.match-fixtures td:nth-child(4),
+.match-fixtures td:nth-child(7) {
+    white-space:nowrap;
+}
+
+.match-fixtures td:nth-child(8),
+.match-fixtures td:nth-child(9) {
+    white-space:nowrap;
+    text-align:right;
+}
+
+.match-fixtures td:nth-child(3),
+.match-fixtures td:nth-child(6) {
+    min-width:10rem;
 }
 
 .match-fixtures th:first-child,

@@ -44,7 +44,6 @@ const MATCH_FORMATS = {
 };
 const MATCH_STORAGE_KEY = "statistis-match-lineup";
 const matchSlots = [];
-const matchFormatSnapshots = new Map();
 const matchSingles = { home: {}, away: {} };
 const matchDoubles = { home: [[], []], away: [[], []] };
 const matchStatus = document.getElementById("match-status");
@@ -130,7 +129,7 @@ function createMatchSlot(team, letter, containerId, label = letter) {
     slot.clear = (focus = true) => {
         slot.request += 1;
         slot.player = null;
-        slot.rating.value = "";
+        slot.rating.value = "1000";
         slot.selected.hidden = true;
         slot.form.hidden = false;
         slot.search.value = "";
@@ -166,6 +165,12 @@ function createMatchSlot(team, letter, containerId, label = letter) {
         invalidateMatch();
     };
     slot.rating.addEventListener("input", () => matchSlotChanged(slot));
+    slot.rating.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            calculateMatch();
+        }
+    });
     matchSlots.push(slot);
     return slot;
 }
@@ -227,9 +232,9 @@ function slotRating(slot) {
 function matchParticipant(slots) {
     return {
         rating: slots.reduce((sum, slot) => sum + slotRating(slot), 0) / slots.length,
-        symbol: slots.map(slot => slot.label).join(", "),
-        label: slots.map(slot => slot.player?.["Hráč"] || `STR ${formatThousands(slotRating(slot))}`)
-            .join(", ")
+        positions: slots.map(slot => slot.label).join(", "),
+        names: slots.map(slot => slot.player?.["Hráč"] || "").filter(Boolean).join(", "),
+        ratings: slots.map(slot => formatThousands(slotRating(slot))).join(", ")
     };
 }
 
@@ -373,7 +378,8 @@ function calculateMatch() {
     body.replaceChildren();
     fixtures.forEach(fixture => {
         const row = document.createElement("tr");
-        [fixture.type, fixture.home.symbol, fixture.home.label, fixture.away.symbol, fixture.away.label,
+        [fixture.type, fixture.home.positions, fixture.home.names, fixture.home.ratings,
+            fixture.away.positions, fixture.away.names, fixture.away.ratings,
             formatMatchPercent(fixture.chance), formatMatchPercent(1 - fixture.chance)]
             .forEach(value => {
                 const cell = document.createElement("td");
@@ -430,26 +436,22 @@ function applyMatchLineup(saved) {
 }
 
 matchFormatSelect.addEventListener("change", () => {
-    const previousFormat = matchFormatSelect.dataset.loadedFormat;
-    if (previousFormat) matchFormatSnapshots.set(previousFormat, matchSlots.map(matchSlotData));
     updateMatchFormat();
     const formatId = matchFormatSelect.value;
-    let saved = matchFormatSnapshots.get(formatId);
+    let saved;
     try {
-        saved ||= savedMatchForFormat(formatId);
+        saved = savedMatchForFormat(formatId);
         matchStorageStatus.textContent = saved ? "Uložená sestava tohoto formátu byla načtena." : "";
     } catch {
         matchStorageStatus.textContent = "Uloženou sestavu se nepodařilo načíst.";
     }
     applyMatchLineup(saved);
-    matchFormatSelect.dataset.loadedFormat = formatId;
 });
 
 document.getElementById("match-save").addEventListener("click", () => {
     try {
         const lineup = matchSlots.map(matchSlotData);
         localStorage.setItem(`${MATCH_STORAGE_KEY}:${matchFormatSelect.value}`, JSON.stringify(lineup));
-        matchFormatSnapshots.set(matchFormatSelect.value, lineup);
         matchStorageStatus.textContent = `Sestava pro formát ${MATCH_FORMATS[matchFormatSelect.value].label} byla uložena v tomto prohlížeči.`;
     } catch {
         matchStorageStatus.textContent = "Sestavu se nepodařilo uložit v tomto prohlížeči.";
@@ -457,7 +459,6 @@ document.getElementById("match-save").addEventListener("click", () => {
 });
 
 updateMatchFormat();
-matchFormatSelect.dataset.loadedFormat = matchFormatSelect.value;
 try {
     const saved = savedMatchForFormat(matchFormatSelect.value);
     if (saved) {
