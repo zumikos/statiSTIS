@@ -171,7 +171,7 @@ function renderPlayerHistory(player, rankCounts, moverRanks = player) {
     thead.appendChild(headerRow);
 
     const tbody = document.createElement("tbody");
-    SEASONS.filter(year => hasChartValue(player[`${year} STR`]))
+    [...SEASONS].reverse().filter(year => hasChartValue(player[`${year} STR`]))
         .forEach(year => {
             const row = document.createElement("tr");
             const teamName = formatTeamName(player[`${year} Oddíl`]);
