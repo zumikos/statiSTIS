@@ -331,13 +331,13 @@ function renderHistogram(data) {
     document.getElementById("home-histogram-stats").textContent =
         `medián = ${formatStatistic(median)}; průměr = ${formatStatistic(mean)}; sm. odchylka = ${formatStatistic(standardDeviation)}`;
     const bins = Array.from({ length: 26 }, (_, index) => ({
-        start: index * 100,
+        start: index === 0 ? 1 : index * 100 + 1,
         end: (index + 1) * 100,
         count: 0
     }));
     ratings.forEach(value => {
-        if (value >= 0 && value <= 2600) {
-            bins[Math.min(Math.floor(value / 100), bins.length - 1)].count += 1;
+        if (value >= 1 && value <= 2600) {
+            bins[Math.min(Math.floor((value - 1) / 100), bins.length - 1)].count += 1;
         }
     });
 
@@ -388,9 +388,15 @@ function renderHistogram(data) {
         bars.set(item.start, bar);
     });
 
-    const { tooltip, texts: [rangeText, countText] } = createHomeTooltip(190, 2);
+    const totalPlayers = bins.reduce((sum, item) => sum + item.count, 0);
+    let cumulativePlayers = 0;
+    const cumulativePercentiles = bins.map(item => {
+        cumulativePlayers += item.count;
+        return totalPlayers ? cumulativePlayers / totalPlayers * 100 : 0;
+    });
+    const { tooltip, texts: [rangeText, countText, percentileText] } = createHomeTooltip(270, 3);
 
-    bins.forEach(item => {
+    bins.forEach((item, index) => {
         const left = x(item.start);
         const right = x(item.end);
         const bar = bars.get(item.start);
@@ -400,10 +406,14 @@ function renderHistogram(data) {
             "aria-label": `STR ${item.start}–${item.end}: ${item.count.toLocaleString("cs-CZ")} hráčů`
         });
         const show = () => {
-            const tooltipX = Math.min(Math.max((left + right) / 2 - 95, 0), width - 190);
+            const tooltipX = Math.min(Math.max((left + right) / 2 - 135, 0), width - 270);
             tooltip.setAttribute("transform", `translate(${tooltipX} ${margin.top + 8})`);
             rangeText.textContent = `STR: ${item.start}–${item.end}`;
-            countText.textContent = `Počet hráčů: ${item.count.toLocaleString("cs-CZ")}`;
+            const share = totalPlayers ? item.count / totalPlayers * 100 : 0;
+            const percentile = cumulativePercentiles[index];
+            const oneDecimal = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
+            countText.textContent = `Počet hráčů: ${item.count.toLocaleString("cs-CZ")} (${share.toLocaleString("cs-CZ", oneDecimal)} %)`;
+            percentileText.textContent = `Percentil (do STR ${item.end}): ${percentile.toLocaleString("cs-CZ", oneDecimal)}`;
             tooltip.classList.add("is-visible");
             bar.classList.add("is-active");
         };

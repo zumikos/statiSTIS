@@ -22,7 +22,7 @@ function formatSeason(year) {
 }
 
 function formatRankingDate(year) {
-    return year === DEFAULT_SEASON ? LATEST_RANKING_DATE : `01. 08. ${year}`;
+    return year === DEFAULT_SEASON ? LATEST_RANKING_DATE.split(/\s+/).slice(0, 3).join(" ") : `01. 08. ${year}`;
 }
 
 function formatPlayerName(name) {
