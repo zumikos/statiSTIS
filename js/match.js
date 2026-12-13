@@ -44,6 +44,7 @@ const MATCH_FORMATS = {
 };
 const MATCH_STORAGE_KEY = "statistis-match-lineup";
 const matchSlots = [];
+const matchFormatSnapshots = new Map();
 const matchSingles = { home: {}, away: {} };
 const matchDoubles = { home: [[], []], away: [[], []] };
 const matchStatus = document.getElementById("match-status");
@@ -389,8 +390,6 @@ function calculateMatch() {
 }
 
 document.getElementById("match-calculate").addEventListener("click", calculateMatch);
-matchFormatSelect.addEventListener("change", updateMatchFormat);
-updateMatchFormat();
 
 function matchSlotData(slot) {
     const player = slot.player && Object.fromEntries(
@@ -409,20 +408,61 @@ function restoreMatchSlot(slot, data) {
     if (slot.double) slot.autoFill = data?.autoFill !== false;
 }
 
+function savedMatchForFormat(formatId) {
+    const key = `${MATCH_STORAGE_KEY}:${formatId}`;
+    const stored = localStorage.getItem(key) ||
+        (formatId === "4v4-18" ? localStorage.getItem(MATCH_STORAGE_KEY) : null);
+    if (!stored) return null;
+    const saved = JSON.parse(stored);
+    return Array.isArray(saved) && saved.length === matchSlots.length ? saved : null;
+}
+
+function applyMatchLineup(saved) {
+    if (saved) {
+        matchSlots.forEach((slot, index) => restoreMatchSlot(slot, saved[index]));
+    } else {
+        matchSlots.forEach(slot => {
+            slot.clear(false);
+            slot.rating.value = "1000";
+            if (slot.double) slot.autoFill = true;
+        });
+    }
+}
+
+matchFormatSelect.addEventListener("change", () => {
+    const previousFormat = matchFormatSelect.dataset.loadedFormat;
+    if (previousFormat) matchFormatSnapshots.set(previousFormat, matchSlots.map(matchSlotData));
+    updateMatchFormat();
+    const formatId = matchFormatSelect.value;
+    let saved = matchFormatSnapshots.get(formatId);
+    try {
+        saved ||= savedMatchForFormat(formatId);
+        matchStorageStatus.textContent = saved ? "Uložená sestava tohoto formátu byla načtena." : "";
+    } catch {
+        matchStorageStatus.textContent = "Uloženou sestavu se nepodařilo načíst.";
+    }
+    applyMatchLineup(saved);
+    matchFormatSelect.dataset.loadedFormat = formatId;
+});
+
 document.getElementById("match-save").addEventListener("click", () => {
     try {
-        localStorage.setItem(MATCH_STORAGE_KEY, JSON.stringify(matchSlots.map(matchSlotData)));
-        matchStorageStatus.textContent = "Sestava byla uložena v tomto prohlížeči.";
+        const lineup = matchSlots.map(matchSlotData);
+        localStorage.setItem(`${MATCH_STORAGE_KEY}:${matchFormatSelect.value}`, JSON.stringify(lineup));
+        matchFormatSnapshots.set(matchFormatSelect.value, lineup);
+        matchStorageStatus.textContent = `Sestava pro formát ${MATCH_FORMATS[matchFormatSelect.value].label} byla uložena v tomto prohlížeči.`;
     } catch {
         matchStorageStatus.textContent = "Sestavu se nepodařilo uložit v tomto prohlížeči.";
     }
 });
 
+updateMatchFormat();
+matchFormatSelect.dataset.loadedFormat = matchFormatSelect.value;
 try {
-    const saved = JSON.parse(localStorage.getItem(MATCH_STORAGE_KEY));
-    if (Array.isArray(saved) && saved.length === matchSlots.length) {
-        matchSlots.forEach((slot, index) => restoreMatchSlot(slot, saved[index]));
-        matchStorageStatus.textContent = "Uložená sestava byla načtena.";
+    const saved = savedMatchForFormat(matchFormatSelect.value);
+    if (saved) {
+        applyMatchLineup(saved);
+        matchStorageStatus.textContent = "Uložená sestava tohoto formátu byla načtena.";
     }
 } catch {
     matchStorageStatus.textContent = "Uloženou sestavu se nepodařilo načíst.";
