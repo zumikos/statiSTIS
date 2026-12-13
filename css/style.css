@@ -597,6 +597,34 @@ table.dataTable thead .dt-column-title {
     max-width: 48rem;
 }
 
+.team-finder-result {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    padding:0.65rem 0.8rem;
+    border:1px solid var(--border);
+    border-radius:8px;
+    background:var(--surface);
+}
+
+.team-finder-result > span {
+    color:var(--text-muted);
+    text-align:right;
+}
+
+@media (max-width: 640px) {
+    .team-finder-result {
+        align-items:flex-start;
+        flex-direction:column;
+        gap:0.25rem;
+    }
+
+    .team-finder-result > span {
+        text-align:left;
+    }
+}
+
 .show-more-results {
     margin-top:1rem;
     border:0;

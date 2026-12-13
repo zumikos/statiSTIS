@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>statiSTIS – Hledat oddíl</title>
+    <meta name="description" content="Vyhledejte oddíl podle názvu napříč sezónami a otevřete jeho hráčský žebříček.">
+    <link rel="canonical" href="https://statistis.cz/hledat-oddil.html">
+    <!-- shared-social-meta:start -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="cs_CZ">
+    <meta property="og:site_name" content="statiSTIS">
+    <meta property="og:title" content="statiSTIS – Hledat oddíl">
+    <meta property="og:description" content="Vyhledejte oddíl podle názvu napříč sezónami a otevřete jeho hráčský žebříček.">
+    <meta property="og:url" content="https://statistis.cz/hledat-oddil.html">
+    <meta property="og:image" content="https://statistis.cz/images/logo.png">
+    <meta property="og:image:width" content="1254">
+    <meta property="og:image:height" content="1254">
+    <meta property="og:image:alt" content="Logo statiSTIS">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="statiSTIS – Hledat oddíl">
+    <meta name="twitter:description" content="Vyhledejte oddíl podle názvu napříč sezónami a otevřete jeho hráčský žebříček.">
+    <meta name="twitter:image" content="https://statistis.cz/images/logo.png">
+    <!-- shared-social-meta:end -->
+    <!-- shared-assets:start -->
+    <link rel="icon" type="image/png" href="images/logo-96.png">
+    <script>
+        try {
+            document.documentElement.dataset.theme = localStorage.getItem("statistis-theme") || "";
+        } catch {}
+        document.documentElement.dataset.theme ||= matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.style.colorScheme = document.documentElement.dataset.theme;
+    </script>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/theme.js" defer></script>
+    <!-- shared-assets:end -->
+</head>
+<body>
+<!-- shared-header:start -->
+<header>
+    <h1>
+        <a class="site-title" href="index.html">
+            <img class="site-logo" src="images/logo-96.png" alt="">
+            <span>statiSTIS</span>
+        </a>
+    </h1>
+
+    <nav aria-label="Hlavní navigace">
+        <a href="index.html">Domů</a>
+        <a href="hraci.html">Hráči</a>
+        <a href="skokani.html">Skokani</a>
+        <a href="oddily.html">Oddíly</a>
+        <a href="hledat-oddil.html" aria-current="page">Hledat oddíl</a>
+        <a href="hledat-hrace.html">Hledat hráče</a>
+        <a href="porovnat-hrace.html">Porovnat hráče</a>
+        <a href="simulace-utkani.html">Simulace utkání</a>
+        <a href="rekordy.html">Rekordy</a>
+        <a href="o-projektu.html">O projektu</a>
+    </nav>
+</header>
+<!-- shared-header:end -->
+<main>
+    <h2>Hledat oddíl</h2>
+    <p>Zde vyhledáte i již neaktivní oddíly</p>
+    <form id="team-finder-form" class="entity-search" role="search">
+        <label class="visually-hidden" for="team-finder-input">Název oddílu</label>
+        <input id="team-finder-input" type="search" placeholder="Zadejte název oddílu" autocomplete="off">
+        <button type="submit" aria-label="Vyhledat oddíl" title="Vyhledat">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21"></path></svg>
+        </button>
+    </form>
+    <p id="team-finder-status" class="status-message" aria-live="polite"></p>
+    <div id="team-finder-results" class="search-results-list"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/team-search.js"></script>
+</body>
+</html>
