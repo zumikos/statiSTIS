@@ -11,12 +11,14 @@ if hasattr(sys.stdout, "reconfigure"):
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 NAVIGATION = [
     ("index.html", "Domů"),
-    ("hraci.html", "Hráči"),
+    ("hraci.html", "Hráči", [
+        ("hledat-hrace.html", "Hledat hráče"),
+        ("porovnat-hrace.html", "Porovnat hráče"),
+    ]),
     ("skokani.html", "Skokani"),
-    ("oddily.html", "Oddíly"),
-    ("hledat-oddil.html", "Hledat oddíl"),
-    ("hledat-hrace.html", "Hledat hráče"),
-    ("porovnat-hrace.html", "Porovnat hráče"),
+    ("oddily.html", "Oddíly", [
+        ("hledat-oddil.html", "Hledat oddíl"),
+    ]),
     ("simulace-utkani.html", "Simulace utkání"),
     ("rekordy.html", "Rekordy"),
     ("o-projektu.html", "O projektu"),
@@ -41,9 +43,24 @@ def replace_marked_section(text, start, end, replacement):
 
 def build_header(current_page):
     links = []
-    for href, label in NAVIGATION:
+    for item in NAVIGATION:
+        href, label = item[:2]
         current = ' aria-current="page"' if href == current_page else ""
-        links.append(f'        <a href="{href}"{current}>{label}</a>')
+        if len(item) == 3:
+            children = item[2]
+            links.append('        <div class="nav-group">')
+            links.append(f'            <a href="{href}"{current}>{label}</a>')
+            links.append('            <details class="nav-dropdown">')
+            links.append(f'                <summary aria-label="Další stránky: {label}"></summary>')
+            links.append('                <div class="nav-dropdown-menu">')
+            for child_href, child_label in children:
+                child_current = ' aria-current="page"' if child_href == current_page else ""
+                links.append(f'                    <a href="{child_href}"{child_current}>{child_label}</a>')
+            links.append('                </div>')
+            links.append('            </details>')
+            links.append('        </div>')
+        else:
+            links.append(f'        <a href="{href}"{current}>{label}</a>')
 
     return "\n".join([
         HEADER_START,

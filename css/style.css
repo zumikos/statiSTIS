@@ -77,6 +77,77 @@ header nav{
     margin-top:15px;
 }
 
+.nav-group {
+    position:relative;
+    display:inline-flex;
+    align-items:center;
+    gap:0.25rem;
+    z-index:1010;
+}
+
+.nav-dropdown {
+    position:static;
+}
+
+.nav-dropdown summary {
+    position:relative;
+    display:block;
+    width:1.35rem;
+    height:1.8rem;
+    color:white;
+    cursor:pointer;
+    list-style:none;
+}
+
+.nav-dropdown summary::-webkit-details-marker {
+    display:none;
+}
+
+.nav-dropdown summary::after {
+    position:absolute;
+    top:0.55rem;
+    left:0.4rem;
+    width:0.42rem;
+    height:0.42rem;
+    border-right:2px solid currentColor;
+    border-bottom:2px solid currentColor;
+    content:"";
+    transform:rotate(45deg);
+    transition:transform 0.15s ease;
+}
+
+.nav-dropdown[open] summary::after {
+    top:0.72rem;
+    transform:rotate(225deg);
+}
+
+.nav-dropdown-menu {
+    position:absolute;
+    z-index:2000;
+    top:calc(100% + 0.4rem);
+    left:0;
+    display:grid;
+    min-width:max-content;
+    padding:0.4rem;
+    border:1px solid var(--border);
+    border-radius:8px;
+    opacity:1;
+    background-color:var(--surface);
+    box-shadow:0 4px 14px rgba(0,0,0,0.2);
+}
+
+.nav-dropdown-menu a {
+    padding:0.55rem 0.75rem;
+    border-radius:5px;
+    color:var(--text);
+    text-decoration:none;
+}
+
+.nav-dropdown-menu a:hover,
+.nav-dropdown-menu a:focus-visible {
+    background:var(--surface-hover);
+}
+
 header nav a{
     color:white;
     text-decoration:none;

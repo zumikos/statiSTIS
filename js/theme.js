@@ -38,6 +38,19 @@
         const header = document.querySelector("header");
         if (!header) return;
 
+        const navDropdowns = [...header.querySelectorAll(".nav-dropdown")];
+        document.addEventListener("click", event => {
+            if (!event.target.closest(".nav-group")) {
+                navDropdowns.forEach(dropdown => dropdown.open = false);
+            }
+        });
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape") navDropdowns.forEach(dropdown => dropdown.open = false);
+        });
+        navDropdowns.forEach(dropdown => dropdown.addEventListener("toggle", () => {
+            if (dropdown.open) navDropdowns.filter(item => item !== dropdown).forEach(item => item.open = false);
+        }));
+
         const button = document.createElement("button");
         button.id = "theme-toggle";
         button.className = "theme-toggle";

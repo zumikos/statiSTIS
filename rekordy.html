@@ -50,12 +50,26 @@
 
     <nav aria-label="Hlavní navigace">
         <a href="index.html">Domů</a>
-        <a href="hraci.html">Hráči</a>
+        <div class="nav-group">
+            <a href="hraci.html">Hráči</a>
+            <details class="nav-dropdown">
+                <summary aria-label="Další stránky: Hráči"></summary>
+                <div class="nav-dropdown-menu">
+                    <a href="hledat-hrace.html">Hledat hráče</a>
+                    <a href="porovnat-hrace.html">Porovnat hráče</a>
+                </div>
+            </details>
+        </div>
         <a href="skokani.html">Skokani</a>
-        <a href="oddily.html">Oddíly</a>
-        <a href="hledat-oddil.html">Hledat oddíl</a>
-        <a href="hledat-hrace.html">Hledat hráče</a>
-        <a href="porovnat-hrace.html">Porovnat hráče</a>
+        <div class="nav-group">
+            <a href="oddily.html">Oddíly</a>
+            <details class="nav-dropdown">
+                <summary aria-label="Další stránky: Oddíly"></summary>
+                <div class="nav-dropdown-menu">
+                    <a href="hledat-oddil.html">Hledat oddíl</a>
+                </div>
+            </details>
+        </div>
         <a href="simulace-utkani.html">Simulace utkání</a>
         <a href="rekordy.html" aria-current="page">Rekordy</a>
         <a href="o-projektu.html">O projektu</a>

@@ -68,7 +68,6 @@ async function searchTeams(query) {
     }
 }
 
-teamFinderInput.addEventListener("input", () => searchTeams(teamFinderInput.value));
 document.getElementById("team-finder-form").addEventListener("submit", event => {
     event.preventDefault();
     searchTeams(teamFinderInput.value);
