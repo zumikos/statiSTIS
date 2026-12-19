@@ -17,6 +17,7 @@ NAVIGATION = [
     ]),
     ("oddily.html", "Oddíly", [
         ("hledat-oddil.html", "Hledat oddíl"),
+        ("porovnat-oddily.html", "Porovnat oddíly"),
     ]),
     ("skokani.html", "Skokani"),
     ("simulace-utkani.html", "Simulace utkání"),

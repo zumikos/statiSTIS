@@ -29,14 +29,6 @@ function loadHistoricalTeams() {
     return teamFinderPromise;
 }
 
-function teamSearchMatches(name, query) {
-    const normalizedName = normalizeText(name);
-    const normalizedQuery = normalizeText(query);
-    if (normalizedName.includes(normalizedQuery)) return true;
-    if (normalizeText(normalizedQuery, true) !== normalizedQuery) return false;
-    return normalizeText(normalizedName, true).includes(normalizeText(normalizedQuery, true));
-}
-
 function renderTeamResults(teams, query) {
     teamFinderResults.replaceChildren();
     const matches = teams.filter(team => teamSearchMatches(team.name, query));

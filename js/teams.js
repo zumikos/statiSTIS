@@ -10,51 +10,6 @@ let teamHistoryBySeason;
 let teamHistoryTeam;
 let selectedTeamChart = "players";
 
-function buildTeamSeasonRanks(rows) {
-    const seasons = new Map();
-    rows.forEach(row => {
-        const name = formatTeamName(row["Oddíl"]);
-        const season = Number(row["Sezóna"]);
-        if (!name || !Number.isFinite(season)) return;
-        if (!seasons.has(season)) seasons.set(season, new Map());
-        const teams = seasons.get(season);
-        const team = teams.get(name) || {
-            name,
-            players: 0,
-            bestPlayerRank: Infinity,
-            maxRating: -Infinity,
-            topRatings: []
-        };
-        team.players += Number(row["Počet hráčů"]) || 0;
-        team.bestPlayerRank = Math.min(team.bestPlayerRank, Number(row["Nejlepší pořadí v ČR"]));
-        team.maxRating = Math.max(team.maxRating, Number(row["Maximální STR"]));
-        for (let position = 1; position <= 4; position += 1) {
-            const value = row[`STR hráč ${position}`];
-            const rating = Number(value);
-            if (value !== "" && value !== null && value !== undefined && Number.isFinite(rating)) {
-                team.topRatings.push(rating);
-            }
-        }
-        teams.set(name, team);
-    });
-
-    seasons.forEach(teams => {
-        const ranking = [...teams.values()].map(team => {
-            const topRatings = team.topRatings.sort((a, b) => b - a).slice(0, 4);
-            team.rating = Math.round(topRatings.reduce((sum, value) => sum + value, 0) / topRatings.length);
-            return team;
-        }).sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name, "cs"));
-        let previousRating;
-        let previousRank;
-        ranking.forEach((team, index) => {
-            team.rank = team.rating === previousRating ? previousRank : index + 1;
-            previousRating = team.rating;
-            previousRank = team.rank;
-        });
-    });
-    return seasons;
-}
-
 function renderTeamHistoryGraph() {
     const container = document.getElementById("team-count-chart");
     if (!teamHistoryBySeason) return;
@@ -289,9 +244,7 @@ function showTeamDetail(teamName) {
         "team-detail-season",
         formatRankingDate
     );
-    const backParameters = new URLSearchParams({ sezona: selectedSeason });
-    if (selectedAssociation.value !== "all") backParameters.set("svaz", selectedAssociation.value);
-    document.getElementById("team-back-link").href = `oddily.html?${backParameters}`;
+    document.getElementById("team-back-link").href = "hledat-oddil.html";
     document.title = `${SITE_NAME} – ${teamName}`;
     renderTeamHistory(teamName);
     const teamInfo = document.getElementById("team-info");

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="cs">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>statiSTIS – Porovnat oddíly</title>
+    <meta name="description" content="Porovnejte oddíly podle počtu hráčů, průměrného STR čtyř nejlepších hráčů a pořadí v jednotlivých sezónách.">
+    <link rel="canonical" href="https://statistis.cz/porovnat-oddily.html">
+    <!-- shared-social-meta:start -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="cs_CZ">
+    <meta property="og:site_name" content="statiSTIS">
+    <meta property="og:title" content="statiSTIS – Porovnat oddíly">
+    <meta property="og:description" content="Porovnejte oddíly podle počtu hráčů, průměrného STR čtyř nejlepších hráčů a pořadí v jednotlivých sezónách.">
+    <meta property="og:url" content="https://statistis.cz/porovnat-oddily.html">
+    <meta property="og:image" content="https://statistis.cz/images/logo.png">
+    <meta property="og:image:width" content="1254">
+    <meta property="og:image:height" content="1254">
+    <meta property="og:image:alt" content="Logo statiSTIS">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="statiSTIS – Porovnat oddíly">
+    <meta name="twitter:description" content="Porovnejte oddíly podle počtu hráčů, průměrného STR čtyř nejlepších hráčů a pořadí v jednotlivých sezónách.">
+    <meta name="twitter:image" content="https://statistis.cz/images/logo.png">
+    <!-- shared-social-meta:end -->
+    <!-- shared-assets:start -->
+    <link rel="icon" type="image/png" href="images/logo-96.png">
+    <script>
+        try {
+            document.documentElement.dataset.theme = localStorage.getItem("statistis-theme") || "";
+        } catch {}
+        document.documentElement.dataset.theme ||= matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.style.colorScheme = document.documentElement.dataset.theme;
+    </script>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/theme.js" defer></script>
+    <!-- shared-assets:end -->
+</head>
+
+<body>
+<!-- shared-header:start -->
+<header>
+    <h1>
+        <a class="site-title" href="index.html">
+            <img class="site-logo" src="images/logo-96.png" alt="">
+            <span>statiSTIS</span>
+        </a>
+    </h1>
+
+    <nav aria-label="Hlavní navigace">
+        <a href="index.html">Domů</a>
+        <div class="nav-group">
+            <a href="hraci.html">Hráči</a>
+            <details class="nav-dropdown">
+                <summary aria-label="Další stránky: Hráči"></summary>
+                <div class="nav-dropdown-menu">
+                    <a href="hledat-hrace.html">Hledat hráče</a>
+                    <a href="porovnat-hrace.html">Porovnat hráče</a>
+                </div>
+            </details>
+        </div>
+        <div class="nav-group">
+            <a href="oddily.html">Oddíly</a>
+            <details class="nav-dropdown">
+                <summary aria-label="Další stránky: Oddíly"></summary>
+                <div class="nav-dropdown-menu">
+                    <a href="hledat-oddil.html">Hledat oddíl</a>
+                    <a href="porovnat-oddily.html" aria-current="page">Porovnat oddíly</a>
+                </div>
+            </details>
+        </div>
+        <a href="skokani.html">Skokani</a>
+        <a href="simulace-utkani.html">Simulace utkání</a>
+        <a href="rekordy.html">Rekordy</a>
+        <a href="o-projektu.html">O projektu</a>
+    </nav>
+</header>
+<!-- shared-header:end -->
+
+<main>
+    <section class="hero comparison-intro">
+        <h2>Porovnat oddíly</h2>
+        <p>Vyberte dva oddíly a porovnejte jejich vývoj v jednotlivých sezónách</p>
+    </section>
+
+    <section class="comparison-pickers" aria-label="Výběr oddílů">
+        <article class="card comparison-picker" data-slot="0">
+            <h3>První oddíl</h3>
+            <form class="entity-search comparison-search" role="search">
+                <label class="visually-hidden" for="comparison-team-1">Název prvního oddílu</label>
+                <input id="comparison-team-1" type="search" placeholder="Zadejte název oddílu" autocomplete="off">
+                <button type="submit" aria-label="Vyhledat první oddíl" title="Vyhledat">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="10.5" cy="10.5" r="6.5"></circle>
+                        <path d="M15.5 15.5 21 21"></path>
+                    </svg>
+                </button>
+            </form>
+            <p class="status-message comparison-status" aria-live="polite"></p>
+            <div class="comparison-results"></div>
+            <div class="comparison-selected" hidden></div>
+        </article>
+
+        <article class="card comparison-picker" data-slot="1">
+            <h3>Druhý oddíl</h3>
+            <form class="entity-search comparison-search" role="search">
+                <label class="visually-hidden" for="comparison-team-2">Název druhého oddílu</label>
+                <input id="comparison-team-2" type="search" placeholder="Zadejte název oddílu" autocomplete="off">
+                <button type="submit" aria-label="Vyhledat druhý oddíl" title="Vyhledat">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="10.5" cy="10.5" r="6.5"></circle>
+                        <path d="M15.5 15.5 21 21"></path>
+                    </svg>
+                </button>
+            </form>
+            <p class="status-message comparison-status" aria-live="polite"></p>
+            <div class="comparison-results"></div>
+            <div class="comparison-selected" hidden></div>
+        </article>
+    </section>
+
+    <section id="team-comparison-charts" hidden>
+        <section class="player-chart-section">
+            <h3>Počet hráčů (v oddílech)</h3>
+            <div id="team-comparison-players-chart" class="player-str-chart"></div>
+        </section>
+        <section class="player-chart-section">
+            <h3>STR</h3>
+            <div id="team-comparison-rating-chart" class="player-str-chart"></div>
+        </section>
+        <section class="player-chart-section">
+            <h3>Pořadí</h3>
+            <div id="team-comparison-rank-chart" class="player-str-chart"></div>
+        </section>
+        <p class="chart-note">STR oddílu je průměrem STR jeho čtyř nejlepších hráčů; při menším počtu hráčů se počítá průměr všech.</p>
+    </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/team-comparison.js"></script>
+</body>
+</html>
