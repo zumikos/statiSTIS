@@ -9,6 +9,34 @@ function hasChartValue(value) {
         Number.isFinite(Number(value));
 }
 
+function chartBounds(values, isRank = false) {
+    const rawMin = Math.min(...values);
+    const rawMax = Math.max(...values);
+    const range = rawMax - rawMin;
+    const padding = Math.max(
+        isRank ? 0.5 : 5,
+        range * 0.1,
+        isRank && range === 0 ? rawMin * 0.02 : 0
+    );
+    const targetStep = (range + 2 * padding) / 4;
+    const magnitude = 10 ** Math.floor(Math.log10(targetStep));
+    const factors = !isRank && targetStep >= 10 ? [1, 2, 2.5, 5, 10] : [1, 2, 5, 10];
+    const tickStep = Math.max(isRank ? 1 : 5, factors
+        .map(factor => factor * magnitude)
+        .find(step => step >= targetStep));
+    const minValue = Math.max(isRank ? 1 : 0,
+        Math.floor((rawMin - padding) / tickStep) * tickStep);
+    const maxValue = Math.max(minValue + tickStep,
+        Math.ceil((rawMax + padding) / tickStep) * tickStep);
+    const yTicks = [minValue];
+    for (let tick = Math.floor(minValue / tickStep) * tickStep + tickStep;
+        tick < maxValue; tick += tickStep) {
+        yTicks.push(tick);
+    }
+    yTicks.push(maxValue);
+    return { minValue, maxValue, yTicks };
+}
+
 function addRotatedXLabel(svg, x, y, text, offset = 10) {
     const labelX = x + offset;
     const label = createSvgElement("text", {

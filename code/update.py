@@ -34,6 +34,19 @@ def export_home_top(master, mover_frames):
     home_top[columns].to_csv(CSV_DIR / f"home_top_{season - 1}_{season}.csv", index=False, encoding="utf-8-sig")
     print(f"✓ Uloženy Top 10 tabulky pro úvodní stránku ({len(home_top)} řádků).")
 
+def export_team_counts(master):
+    """Uloží malé sezonní počty hráčů pro profily oddílů."""
+    team_counts = (
+        master.dropna(subset=["Oddíl"])
+        .groupby(["Sezóna", "Oddíl"], as_index=False)
+        .size()
+        .rename(columns={"size": "Počet hráčů"})
+    )
+    team_counts.to_csv(
+        CSV_DIR / "team_counts.csv", index=False, encoding="utf-8-sig", lineterminator="\r\n"
+    )
+    print(f"✓ Uloženy sezonní počty hráčů oddílů ({len(team_counts)} řádků).")
+
 def load_all_seasons():
     """Načtení jednotlivých sezón"""
 
@@ -75,6 +88,7 @@ export_ranking(master, CSV_DIR, None) # export žebříčků STR
 for str_min in MOVERS_STR_MINIMUMS:
     export_movers(mover_frames, CSV_DIR, None, str_min) # export žebříčků skokanů
 export_home_top(master, mover_frames) # export tabulek Top 10 pro úvodní stránku
+export_team_counts(master)
 mover_counts = export_players(master, CSV_DIR, mover_frames) # export jednotlivých hráčů, skokani jen pro STR 800+
 export_records(master, CSV_DIR, mover_frames) # export rekordů STR a skokanů
 player_counts = (

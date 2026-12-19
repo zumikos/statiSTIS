@@ -5,6 +5,54 @@ const selectedSeason = getSelectedSeason();
 const selectedAssociation = getSelectedAssociation();
 
 let teamsPromise;
+let teamCountsPromise;
+
+function renderTeamCountChart(teamName) {
+    const container = document.getElementById("team-count-chart");
+    container.textContent = "Načítám vývoj počtu hráčů…";
+    if (!teamCountsPromise) teamCountsPromise = loadCsv("csv/team_counts.csv");
+
+    teamCountsPromise.then(rows => {
+        const counts = new Map();
+        rows.forEach(row => {
+            if (formatTeamName(row["Oddíl"]) !== teamName) return;
+            const season = Number(row["Sezóna"]);
+            const count = Number(row["Počet hráčů"]);
+            if (Number.isFinite(season) && Number.isFinite(count)) {
+                counts.set(season, (counts.get(season) || 0) + count);
+            }
+        });
+        const data = SEASONS.flatMap(season => counts.has(season)
+            ? [{ x: season, value: counts.get(season) }]
+            : []);
+        if (!data.length) {
+            container.textContent = "Pro tento oddíl nejsou dostupné historické počty hráčů.";
+            return;
+        }
+        const { minValue, maxValue, yTicks } = chartBounds(data.map(item => item.value));
+        renderInteractiveLineChart({
+            container,
+            data,
+            xValues: SEASONS,
+            width: 1000,
+            height: 420,
+            margin: { top: 25, right: 25, bottom: 90, left: 70 },
+            minValue,
+            maxValue,
+            yTicks,
+            ariaLabel: `Vývoj počtu hráčů oddílu ${teamName}`,
+            xLabel: formatSeason,
+            xTitle: "Sezóna",
+            yTitle: "Počet hráčů",
+            formatYLabel: value => formatThousands(Math.round(value)),
+            formatTooltip: item => `Počet hráčů: ${formatThousands(item.value)}`,
+            formatPointAria: item => `${formatSeason(item.x)}: ${formatThousands(item.value)} hráčů`,
+            tooltipWidth: 145
+        });
+    }).catch(() => {
+        container.textContent = "Vývoj počtu hráčů oddílu se nepodařilo načíst.";
+    });
+}
 
 function loadTeams() {
     if (!teamsPromise) {
@@ -144,6 +192,7 @@ function showTeamDetail(teamName) {
     if (selectedAssociation.value !== "all") backParameters.set("svaz", selectedAssociation.value);
     document.getElementById("team-back-link").href = `oddily.html?${backParameters}`;
     document.title = `${SITE_NAME} – ${teamName}`;
+    renderTeamCountChart(teamName);
     const teamInfo = document.getElementById("team-info");
     loadTeams()
         .then(teams => {
