@@ -105,8 +105,13 @@
             <h2 id="team-name"></h2>
         </div>
         <p id="team-info"></p>
+        <p id="team-career-summary"></p>
         <section class="team-count-chart-section">
-            <h3>Vývoj počtu hráčů oddílu</h3>
+            <nav id="team-history-selection" class="sex-selection" aria-label="Ukazatel vývoje oddílu">
+                <button type="button" class="sex-button is-active" aria-pressed="true" data-team-chart="players">Počet hráčů</button>
+                <button type="button" class="sex-button" aria-pressed="false" data-team-chart="rating">STR</button>
+                <button type="button" class="sex-button" aria-pressed="false" data-team-chart="rank">Pořadí v ČR</button>
+            </nav>
             <div id="team-count-chart" class="player-str-chart"></div>
         </section>
         <section class="entity-detail-section">

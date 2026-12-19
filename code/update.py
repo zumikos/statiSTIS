@@ -35,13 +35,33 @@ def export_home_top(master, mover_frames):
     print(f"✓ Uloženy Top 10 tabulky pro úvodní stránku ({len(home_top)} řádků).")
 
 def export_team_counts(master):
-    """Uloží malé sezonní počty hráčů pro profily oddílů."""
-    team_counts = (
-        master.dropna(subset=["Oddíl"])
-        .groupby(["Sezóna", "Oddíl"], as_index=False)
-        .size()
-        .rename(columns={"size": "Počet hráčů"})
+    """Uloží malé sezonní statistiky pro grafy a souhrny profilů oddílů."""
+    ranked = master.assign(
+        Pořadí=master.groupby("Sezóna")["STR"].rank(method="min", ascending=False)
     )
+    team_counts = (
+        ranked.dropna(subset=["Oddíl"])
+        .groupby(["Sezóna", "Oddíl"], as_index=False)
+        .agg(**{
+            "Počet hráčů": ("ID", "size"),
+            "Nejlepší pořadí v ČR": ("Pořadí", "min"),
+            "Maximální STR": ("STR", "max")
+        })
+    )
+    team_ratings = (
+        ranked.dropna(subset=["Oddíl"])
+        .sort_values(["STR", "ID"], ascending=[False, True])
+        .groupby(["Sezóna", "Oddíl"])["STR"]
+        .agg(list)
+        .rename("STR hráči")
+        .reset_index()
+    )
+    team_counts = team_counts.merge(team_ratings, on=["Sezóna", "Oddíl"])
+    for position in range(4):
+        team_counts[f"STR hráč {position + 1}"] = team_counts["STR hráči"].map(
+            lambda ratings: ratings[position] if len(ratings) > position else pd.NA
+        )
+    team_counts = team_counts.drop(columns="STR hráči")
     team_counts.to_csv(
         CSV_DIR / "team_counts.csv", index=False, encoding="utf-8-sig", lineterminator="\r\n"
     )

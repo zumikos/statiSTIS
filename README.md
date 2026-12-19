@@ -42,7 +42,7 @@ Po přidání zdrojových souborů pojmenovaných ve formátu `ranking_<počáte
 .\.venv\Scripts\python.exe code\update.py
 ```
 
-Skript vytvoří také malý `csv/home_top_<počáteční_rok>_<koncový_rok>.csv` pro čtyři úvodní Top 10 tabulky a `csv/team_counts.csv` s počty hráčů oddílů pro jejich historické grafy. Úplný žebříček se na úvodní stránce načítá až při přiblížení k sezónním grafům.
+Skript vytvoří také malý `csv/home_top_<počáteční_rok>_<koncový_rok>.csv` pro čtyři úvodní Top 10 tabulky a `csv/team_counts.csv` s historickými počty hráčů, nejlepšími pořadími, maximálním STR a STR čtyř nejlepších hráčů oddílů. Úplný žebříček se na úvodní stránce načítá až při přiblížení k sezónním grafům.
 
 Vyhledávání hráčů používá malý soubor `csv/player_index.csv`. Úplné historie hráčů jsou podle zbytku po dělení ID číslem 64 rozdělené do 64 menších souborů ve složce `csv/players/` a načtou se až po otevření profilu nebo výběru hráče do porovnání. Sloupec `Skupina` v indexu určuje, ve kterém souboru je historie hráče uložena.
 

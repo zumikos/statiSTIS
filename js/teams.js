@@ -6,53 +6,154 @@ const selectedAssociation = getSelectedAssociation();
 
 let teamsPromise;
 let teamCountsPromise;
+let teamHistoryBySeason;
+let teamHistoryTeam;
+let selectedTeamChart = "players";
 
-function renderTeamCountChart(teamName) {
+function buildTeamSeasonRanks(rows) {
+    const seasons = new Map();
+    rows.forEach(row => {
+        const name = formatTeamName(row["Oddíl"]);
+        const season = Number(row["Sezóna"]);
+        if (!name || !Number.isFinite(season)) return;
+        if (!seasons.has(season)) seasons.set(season, new Map());
+        const teams = seasons.get(season);
+        const team = teams.get(name) || {
+            name,
+            players: 0,
+            bestPlayerRank: Infinity,
+            maxRating: -Infinity,
+            topRatings: []
+        };
+        team.players += Number(row["Počet hráčů"]) || 0;
+        team.bestPlayerRank = Math.min(team.bestPlayerRank, Number(row["Nejlepší pořadí v ČR"]));
+        team.maxRating = Math.max(team.maxRating, Number(row["Maximální STR"]));
+        for (let position = 1; position <= 4; position += 1) {
+            const value = row[`STR hráč ${position}`];
+            const rating = Number(value);
+            if (value !== "" && value !== null && value !== undefined && Number.isFinite(rating)) {
+                team.topRatings.push(rating);
+            }
+        }
+        teams.set(name, team);
+    });
+
+    seasons.forEach(teams => {
+        const ranking = [...teams.values()].map(team => {
+            const topRatings = team.topRatings.sort((a, b) => b - a).slice(0, 4);
+            team.rating = Math.round(topRatings.reduce((sum, value) => sum + value, 0) / topRatings.length);
+            return team;
+        }).sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name, "cs"));
+        let previousRating;
+        let previousRank;
+        ranking.forEach((team, index) => {
+            team.rank = team.rating === previousRating ? previousRank : index + 1;
+            previousRating = team.rating;
+            previousRank = team.rank;
+        });
+    });
+    return seasons;
+}
+
+function renderTeamHistoryGraph() {
     const container = document.getElementById("team-count-chart");
-    container.textContent = "Načítám vývoj počtu hráčů…";
+    if (!teamHistoryBySeason) return;
+    const metrics = {
+        players: {
+            value: team => team.players,
+            title: "Počet hráčů",
+            format: item => `Počet hráčů: ${formatThousands(item.value)}`,
+            aria: item => `${formatSeason(item.x)}: ${formatThousands(item.value)} hráčů`,
+            isRank: false
+        },
+        rating: {
+            value: team => team.rating,
+            title: "STR",
+            format: item => `STR ${formatThousands(item.value)}`,
+            aria: item => `${formatSeason(item.x)}: STR ${formatThousands(item.value)}`,
+            isRank: false
+        },
+        rank: {
+            value: team => team.rank,
+            title: "Pořadí v ČR",
+            format: item => `Pořadí v ČR: ${formatRank(item.value)}`,
+            aria: item => `${formatSeason(item.x)}: pořadí ${formatRank(item.value)}`,
+            isRank: true
+        }
+    };
+    const metric = metrics[selectedTeamChart];
+    const data = SEASONS.flatMap(season => {
+        const team = teamHistoryBySeason.get(season)?.get(teamHistoryTeam);
+        return team ? [{ x: season, value: metric.value(team) }] : [];
+    });
+    if (!data.length) {
+        container.textContent = "Pro tento oddíl nejsou dostupná historická data.";
+        return;
+    }
+    const { minValue, maxValue, yTicks } = chartBounds(
+        data.map(item => item.value), metric.isRank
+    );
+    renderInteractiveLineChart({
+        container,
+        data,
+        xValues: SEASONS,
+        width: 1000,
+        height: 420,
+        margin: { top: 25, right: 25, bottom: 90, left: 70 },
+        minValue,
+        maxValue,
+        yTicks,
+        ariaLabel: `Vývoj ${metric.title.toLocaleLowerCase("cs")} oddílu ${teamHistoryTeam}`,
+        xLabel: formatSeason,
+        xTitle: "Sezóna",
+        yTitle: metric.title,
+        formatYLabel: value => metric.isRank ? formatRank(value) : formatThousands(Math.round(value)),
+        formatTooltip: metric.format,
+        formatPointAria: metric.aria,
+        tooltipWidth: 145,
+        reverseY: metric.isRank
+    });
+}
+
+function renderTeamHistory(teamName) {
+    const container = document.getElementById("team-count-chart");
+    const summary = document.getElementById("team-career-summary");
+    teamHistoryTeam = teamName;
+    container.textContent = "Načítám historii oddílu…";
+    summary.textContent = "Načítám souhrnné statistiky…";
     if (!teamCountsPromise) teamCountsPromise = loadCsv("csv/team_counts.csv");
 
     teamCountsPromise.then(rows => {
-        const counts = new Map();
-        rows.forEach(row => {
-            if (formatTeamName(row["Oddíl"]) !== teamName) return;
-            const season = Number(row["Sezóna"]);
-            const count = Number(row["Počet hráčů"]);
-            if (Number.isFinite(season) && Number.isFinite(count)) {
-                counts.set(season, (counts.get(season) || 0) + count);
-            }
-        });
-        const data = SEASONS.flatMap(season => counts.has(season)
-            ? [{ x: season, value: counts.get(season) }]
-            : []);
-        if (!data.length) {
-            container.textContent = "Pro tento oddíl nejsou dostupné historické počty hráčů.";
+        teamHistoryBySeason = buildTeamSeasonRanks(rows);
+        const history = [...teamHistoryBySeason.values()]
+            .map(teams => teams.get(teamName)).filter(Boolean);
+        if (!history.length) {
+            summary.textContent = "Pro tento oddíl nejsou dostupné historické statistiky.";
+            container.textContent = "Pro tento oddíl nejsou dostupná historická data.";
             return;
         }
-        const { minValue, maxValue, yTicks } = chartBounds(data.map(item => item.value));
-        renderInteractiveLineChart({
-            container,
-            data,
-            xValues: SEASONS,
-            width: 1000,
-            height: 420,
-            margin: { top: 25, right: 25, bottom: 90, left: 70 },
-            minValue,
-            maxValue,
-            yTicks,
-            ariaLabel: `Vývoj počtu hráčů oddílu ${teamName}`,
-            xLabel: formatSeason,
-            xTitle: "Sezóna",
-            yTitle: "Počet hráčů",
-            formatYLabel: value => formatThousands(Math.round(value)),
-            formatTooltip: item => `Počet hráčů: ${formatThousands(item.value)}`,
-            formatPointAria: item => `${formatSeason(item.x)}: ${formatThousands(item.value)} hráčů`,
-            tooltipWidth: 145
-        });
+        summary.textContent =
+            `Nejlepší pořadí v ČR: ${formatRank(Math.min(...history.map(team => team.bestPlayerRank)))}, ` +
+            `Maximální STR: ${formatThousands(Math.max(...history.map(team => team.maxRating)))}, ` +
+            `Nejvíce hráčů: ${formatThousands(Math.max(...history.map(team => team.players)))}`;
+        renderTeamHistoryGraph();
     }).catch(() => {
-        container.textContent = "Vývoj počtu hráčů oddílu se nepodařilo načíst.";
+        container.textContent = "Historii oddílu se nepodařilo načíst.";
+        summary.textContent = "Historické statistiky oddílu se nepodařilo načíst.";
     });
 }
+
+document.getElementById("team-history-selection").addEventListener("click", event => {
+    const button = event.target.closest("[data-team-chart]");
+    if (!button) return;
+    selectedTeamChart = button.dataset.teamChart;
+    document.querySelectorAll("#team-history-selection .sex-button").forEach(option => {
+        const selected = option === button;
+        option.classList.toggle("is-active", selected);
+        option.setAttribute("aria-pressed", String(selected));
+    });
+    renderTeamHistoryGraph();
+});
 
 function loadTeams() {
     if (!teamsPromise) {
@@ -192,7 +293,7 @@ function showTeamDetail(teamName) {
     if (selectedAssociation.value !== "all") backParameters.set("svaz", selectedAssociation.value);
     document.getElementById("team-back-link").href = `oddily.html?${backParameters}`;
     document.title = `${SITE_NAME} – ${teamName}`;
-    renderTeamCountChart(teamName);
+    renderTeamHistory(teamName);
     const teamInfo = document.getElementById("team-info");
     loadTeams()
         .then(teams => {
