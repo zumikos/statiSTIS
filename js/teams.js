@@ -237,6 +237,8 @@ function showTeamDetail(teamName) {
     teamSearchView.hidden = true;
     teamDetailView.hidden = false;
     document.getElementById("team-name").textContent = teamName;
+    document.getElementById("team-compare-link").href =
+        `porovnat-oddily.html?oddil1=${encodeURIComponent(formatTeamName(teamName))}`;
     setupSeasonSelect(
         SEASONS,
         selectedSeason,
