@@ -39,9 +39,13 @@ function renderTopTable(rows, tableId, columnsToShow, maxRows = 10) {
             content.className = "compact-cell-content";
             const value = formatTopTableValue(row, column.key);
             if (column.key === "Hráč") {
-                content.appendChild(createPlayerProfileLink(row.ID, value));
+                const link = createPlayerProfileLink(row.ID, value);
+                link.title = value;
+                content.appendChild(link);
             } else if (column.key === "Oddíl") {
-                content.appendChild(createTeamProfileLink(value));
+                const link = createTeamProfileLink(value);
+                link.title = value;
+                content.appendChild(link);
             } else {
                 content.textContent = value;
             }

@@ -471,7 +471,7 @@ table.dataTable thead .dt-column-title {
 .compact-table {
     margin-bottom: 1rem;
     table-layout: fixed;
-    min-width:36rem;
+    min-width:0;
 }
 
 .compact-table-scroll {
@@ -492,12 +492,11 @@ table.dataTable thead .dt-column-title {
 }
 
 .compact-cell-content {
-    display:-webkit-box;
+    display:block;
     overflow:hidden;
     line-height:1.15;
-    -webkit-box-orient:vertical;
-    -webkit-line-clamp:2;
-    line-clamp:2;
+    white-space:nowrap;
+    text-overflow:ellipsis;
 }
 
 .compact-table th {
@@ -506,9 +505,8 @@ table.dataTable thead .dt-column-title {
     white-space:pre-line;
 }
 
-.compact-table th:first-child,
-.compact-table td:first-child {
-    width: 6%;
+.compact-table :is(th, td):first-child {
+    width:2.5rem;
     white-space:nowrap;
 }
 
@@ -516,19 +514,12 @@ table.dataTable thead .dt-column-title {
     text-align:right;
 }
 
-.compact-table th:nth-child(2),
-.compact-table td:nth-child(2) {
-    width: 36%;
+.compact-table :is(th, td):nth-child(2) {
+    width:32%;
 }
 
-.compact-table th:nth-child(3),
-.compact-table td:nth-child(3) {
-    width: 46%;
-}
-
-.compact-table th:last-child,
-.compact-table td:last-child {
-    width: 12%;
+.compact-table :is(th, td):last-child {
+    width:4.5rem;
     text-align: center;
 }
 
@@ -536,18 +527,28 @@ table.dataTable thead .dt-column-title {
     white-space:nowrap;
 }
 
-.compact-table.records-table th:nth-child(2),
-.compact-table.records-table td:nth-child(2) {
+.home-top-table-scroll {
+    min-height:24rem; /* Header, ten single-line rows and table margin. */
+}
+
+.compact-table.records-table {
+    min-width:36rem;
+}
+
+.compact-table.records-table :is(th, td):first-child {
+    width:6%;
+}
+
+.compact-table.records-table :is(th, td):nth-child(2) {
     width:31%;
 }
 
-.compact-table.records-table th:nth-child(3),
-.compact-table.records-table td:nth-child(3) {
+.compact-table.records-table :is(th, td):nth-child(3) {
     width:39%;
 }
 
-.compact-table.records-table th:nth-child(4),
-.compact-table.records-table td:nth-child(4) {
+.compact-table.records-table :is(th, td):nth-child(4),
+.compact-table.records-table :is(th, td):last-child {
     width:12%;
 }
 
